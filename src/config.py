@@ -22,5 +22,5 @@ SERIES = {
     21113: {"nome": "pf_cheque_especial", "descricao": "PF - cheque especial", "grupo": "inadimplencia"},
     21129: {"nome": "pf_cartao_credito", "descricao": "PF - cartão de crédito total", "grupo": "inadimplencia"},
     # Taxa Selic meta (% a.a.), usada como contexto macroeconômico.
-    432: {"nome": "selic_meta", "descricao": "Taxa Selic meta (% a.a.)", "grupo": "juros"},
+    432: {"nome": "selic_meta", "descricao": "Taxa Selic meta (% a.a.)", "grupo": "juros", "diaria": True},
 }

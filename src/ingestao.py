@@ -25,6 +25,10 @@ log = logging.getLogger(__name__)
 def baixar_serie(codigo: int, data_inicial: str = DATA_INICIAL, tentativas: int = 3) -> list[dict]:
     """Chama a API do SGS com novas tentativas (a API às vezes responde 5xx)."""
     params = {"formato": "json", "dataInicial": data_inicial}
+    if SERIES.get(codigo, {}).get("diaria"):
+        # Séries diárias exigem data final e janela de no máximo 10 anos.
+        hoje = date.today()
+        params = {"formato": "json", "dataInicial": f"01/01/{hoje.year - 9}", "dataFinal": hoje.strftime("%d/%m/%Y")}
     for tentativa in range(1, tentativas + 1):
         try:
             resp = requests.get(SGS_URL.format(codigo=codigo), params=params, timeout=60)
