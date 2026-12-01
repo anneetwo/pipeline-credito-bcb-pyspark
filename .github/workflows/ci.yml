@@ -1,0 +1,29 @@
+name: CI
+
+# Em todo push: testes unitários + pipeline completo com dados sintéticos.
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements.txt
+      - name: Testes
+        run: pytest -q
+      - name: Pipeline com amostra sintética
+        env:
+          DATA_DIR: /tmp/dados
+        run: |
+          python -m src.ingestao --amostra
+          python -m src.pipeline

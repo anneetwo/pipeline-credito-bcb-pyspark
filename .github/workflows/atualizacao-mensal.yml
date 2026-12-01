@@ -1,0 +1,39 @@
+name: Atualização mensal
+
+# Todo dia 10 baixa as séries do Banco Central, roda o pipeline e publica
+# as tabelas de ouro (CSV) e os gráficos no próprio repositório.
+on:
+  schedule:
+    - cron: "0 12 10 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements.txt
+      - name: Bronze (API do Banco Central)
+        run: python -m src.ingestao
+      - name: Prata e ouro (PySpark)
+        run: python -m src.pipeline
+      - name: Gráficos
+        run: python -m src.graficos
+      - name: Publicar resultados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resultados/*.csv docs/*.png
+          git diff --cached --quiet || git commit -m "Atualização mensal com dados do Banco Central"
+          git push
